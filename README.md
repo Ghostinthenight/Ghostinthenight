@@ -22,8 +22,8 @@
 ## GitHub statistics
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-stats.svg?theme=black-red" alt="Public repositories, stars, and followers" width="48%">
-  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-activity.svg?theme=black-red" alt="Contributions this year and top public languages" width="48%">
+  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/refs/heads/main/assets/github-stats.svg?theme=red-2911310" alt="Public repositories, stars, and followers" width="48%">
+  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/refs/heads/main/assets/github-activity.svg?theme=red-2911310" alt="Contributions this year and top public languages" width="48%">
 </p>
 
 <sub>Terminal card powered by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a>. Tech stack badges use the <a href="https://gprm.itsvg.in/">GPRM</a> format. GitHub Actions refreshes the public statistics daily.</sub>
