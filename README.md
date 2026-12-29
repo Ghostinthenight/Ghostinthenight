@@ -19,4 +19,4 @@
 ![Bash](https://img.shields.io/badge/Bash-101010?style=for-the-badge&logo=gnubash&logoColor=F01824)
 ![SQL](https://img.shields.io/badge/Data-SQL-901c1c?style=for-the-badge&labelColor=101010)
 
-<sub>Terminal card powered by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a>. Tech stack badges use the <a href="https://gprm.itsvg.in/">GPRM</a> format.</sub>
+<!-- Profile card: https://github.com/pangeran-droid/ascii-profile-card. Badge format: https://gprm.itsvg.in/. -->
