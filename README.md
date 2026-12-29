@@ -12,11 +12,4 @@
 - **Networking & security** · Network protocols and defensive security fundamentals.
 - **Scripting & data** · Python, Bash, and SQL.
 
-## GitHub activity
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=Ghostinthenight&amp;theme=tokyonight&amp;hide_border=true&amp;show_icons=true" alt="Ghostinthenight GitHub statistics">
-  <img src="https://nirzak-streak-stats.vercel.app/?user=Ghostinthenight&amp;theme=tokyonight&amp;hide_border=true" alt="Ghostinthenight contribution streak">
-</p>
-
-<sub>Terminal card by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a> · Stats widgets from <a href="https://gprm.itsvg.in/">GitHub Profile README Maker</a></sub>
+<sub>Terminal card powered by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a>. GitHub Actions refreshes the avatar and public statistics daily.</sub>
