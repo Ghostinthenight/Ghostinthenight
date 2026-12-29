@@ -28,7 +28,7 @@ jobs:
           python-version: '3.12'
       - name: Install generator dependencies
         run: python -m pip install pillow numpy requests
-      - name: Generate the card from the current GitHub avatar
+      - name: Generate the terminal art and statistics
         env:
           GITHUB_LOGIN: Ghostinthenight
           GITHUB_TOKEN: ${{ github.token }}
@@ -53,30 +53,110 @@ jobs:
               raise RuntimeError("The upstream generator changed. Review it before updating the checksum.")
 
           login = os.environ["GITHUB_LOGIN"]
-          account = requests.get(f"https://api.github.com/users/{login}", timeout=30)
-          account.raise_for_status()
-          avatar = requests.get(account.json()["avatar_url"], timeout=30)
-          avatar.raise_for_status()
+          art = """
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢴⡶⡶⣶⣿⠆
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡷⣿⠏
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢤⡀⣴⣻⣳⡄⣠⠄
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡀⠉⣳⢿⣷⡏⠉⢠
+          ⠀⢀⡴⢶⣦⡔⢲⣤⡶⠾⣷⣾⣿⣣⣹⣿⣶⡿⠶⣦⣤⢖⣤⣴⠶⣄⣀⠀⠀⢀⣀
+          ⠰⠟⠉⠉⠑⠉⠛⠟⠉⠳⠋⣿⣿⣮⣻⣿⡟⠻⠛⠉⠛⠛⠙⠝⠋⠙⢿⣍⣯⠛⠓⠶⣦⣄⡀
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣩⠿⡽⣥⢏⡉⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⢿⣷⣄⡀
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠼⠃⠀⣹⣇⠀⠣⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⣿⣷⣤⡀
+          ⠀⠀⠀⠀⠀⠀⠀⠀⡠⠫⢶⣦⣜⣟⣿⣡⣶⠶⠱⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠛⢿⣿⣷⡀
+          ⠀⠀⠀⠀⠀⠀⣠⠎⠁⠀⠀⠉⢙⣿⣽⣋⠁⠀⠀⠒⠄⠀⠀⠀⠀⠀⠀⣀⡀⠒⢄⠀⢀⠞⠁⠀⠈⣿⣿⣿⣦
+          ⠀⠀⠀⠀⠀⠎⠀⠀⠈⠀⣠⣾⣿⣿⣿⡍⠑⢮⡁⠘⠀⠀⠀⠀⠀⠀⠀⢀⣼⣿⣿⣿⣾⣷⣧⣄⡀⠀⠀⢹⣿⣿⣿⣷⡀
+          ⠀⠀⠀⠀⢀⠆⢀⠀⢀⡴⠋⠉⢻⣿⣯⡛⠁⠀⠙⡄⠀⠀⠀⠀⠀⠀⠀⣸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣄⠀⢿⣿⣿⣿⣷⡀
+          ⠀⠀⠀⠀⡸⠀⡸⠀⡼⠀⠀⠐⣿⡗⣟⣷⠀⠀⢀⠇⠀⢤⣶⣤⡈⢦⡀⠼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠈⣿⣿⣿⣿⣇
+          ⠀⠀⠀⢰⣇⢠⠇⠀⡇⠀⠀⠀⢙⣾⣽⠁⠀⢠⠞⠀⣼⣿⣿⣿⣿⡄⠹⣄⣈⠛⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡀⣿⣿⣿⣿⣿
+          ⠀⠀⠀⣼⣿⠏⠀⢠⣇⣀⠀⣰⣿⢿⣿⣷⠖⠋⠀⢀⣿⣿⣿⣿⣿⣿⠀⣿⡏⢀⠈⠻⢿⣿⣿⣿⣿⣿⣿⣿⡇⢸⣿⣿⣿⣿⡇
+          ⠀⠀⠀⢿⣿⠀⠀⠖⣛⣹⠛⠛⠛⠋⠀⠀⠂⠀⠀⢸⣿⣿⣿⣿⣿⣿⣷⠘⣇⠀⠁⠠⠤⢅⡀⠉⣉⣛⣋⡉⢀⣿⣿⣿⣿⣿⡁
+          ⠀⠀⠀⢸⡏⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡿⠻⣿⣿⣿⠇⡈⣄⠀⠀⠀⠀⠈⠑⠾⠿⣿⣿⣿⣿⡟⣿⣿⣿
+          ⠀⠀⠀⣿⠃⠀⠀⠀⠀⠱⡀⠀⠀⠀⠀⠀⠉⠀⠀⠀⠛⠛⠁⠀⡈⠛⡅⠀⡇⢸⣟⠂⠀⠀⠀⠀⠀⠀⠀⠋⠛⢋⣼⣿⣿⣿
+          ⠀⠀⡼⠃⠀⠀⠀⠀⠀⠔⠁⠀⠀⠀⠀⠐⡏⠀⠀⠀⠀⡇⠀⠀⣧⠀⢢⠀⢱⠸⣿⣯⣠⠀⠀⠀⠀⠀⣀⣴⣠⣺⣿⣿⣿⣿
+          ⠀⢠⠃⢀⣀⠤⠐⢉⣩⣉⠁⠀⠀⠀⠀⡜⢀⣄⣀⠦⡘⠛⢂⠜⠛⢧⠞⠳⢘⡀⢹⣿⣷⠀⠀⢀⡀⣊⡁⠈⠙⣿⣿⣿⣿⣿
+          ⠀⣸⠐⢁⣴⢶⣶⣿⣿⣿⣿⣄⠉⢆⠀⣑⡜⠉⣟⣀⣤⣀⣤⠦⠤⢼⣅⣨⢸⢸⣿⣿⣿⣇⣠⣤⣿⣥⣾⣷⣶⣌⠉⠙⢻⡇
+          ⠀⠙⠷⣾⠣⣿⣿⡿⢿⣿⢻⣿⣷⡜⠀⡛⢿⣾⡟⠁⠀⠀⠀⠀⠀⠀⠀⠉⠑⠙⣶⠙⣿⣿⣏⣿⠟⣿⣿⣿⣿⣿⣧⠀⢸⡇
+          ⠀⠀⠀⠀⢳⣿⣿⡆⠘⣿⢨⣿⣿⡗⢰⠿⠶⡿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣹⢉⣹⣿⣿⡿⢰⣿⡇⣼⣿⣿⡿⠀⢴⠅
+          ⠀⠀⠀⠀⠀⢳⡀⠀⠘⣿⠘⣿⣿⣿⠸⡀⣠⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠖⢊⡝⡿⠃⢸⣿⠀⣿⣿⣿⣷⡆⡇
+          ⠀⠀⠀⠀⠀⠈⣧⠀⢸⣿⠀⣿⣷⢻⣻⣾⡷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠒⠚⠋⠁⠀⣿⡇⢠⣿⣿⣿⡿⠀⣇
+          ⠀⠀⠀⠀⠀⠀⣸⠀⢨⣿⡇⣽⣿⠟⣷⣿⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⠁⢸⣿⣿⣿⠇⢀⡎
+          ⠀⠀⠀⠀⠀⡀⢸⠀⠀⣿⡏⣿⡿⠷⠻⣽⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⠀⣾⣿⣿⠟⠀⣿
+          ⠀⠀⠀⠀⠀⢼⣼⡆⢀⡙⢷⣿⣷⡞⣾⣻⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⡏⠐⣿⡟⠁⠀⣼⡿
+          ⠀⠀⠀⠀⠀⠸⣿⡇⠀⠘⢾⣿⣯⠗⢿⣻⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⠃⠀⣿⣷⣾⣿⡿⠃
+          ⠀⠀⠀⠀⠀⠀⠈⣏⠂⠀⠀⠹⢷⣿⠿⣿⣧⡤⢶⢲⣦⣤⠤⢤⡠⢄⣀⣀⣤⢤⡦⡴⡆⠀⣿⡃⠄⢀⣻⣿⣿⠁
+          ⠀⠀⠀⠀⠀⠀⠀⠸⣖⠀⠀⠀⢀⠉⡀⢈⠀⢻⡉⢹⠁⡷⠀⠸⠀⠘⡀⢻⡄⢸⣇⣿⡅⢀⣿⠋⠀⠸⣿⣿⠇
+          ⠀⠀⠀⠀⠀⠀⠀⠀⣦⣆⠀⠀⠈⠐⠄⠘⠉⠉⢻⠞⠒⣾⠲⡴⠒⠾⠓⢺⠙⠉⡿⣿⣶⣾⡿⠂⠀⠐⣿⡿
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⢆⠀⠀⠀⠀⡀⠀⠀⠘⠀⠀⠈⠀⠇⠀⢘⠀⠚⠀⠀⠇⢻⣿⣿⡧⠀⠀⠀⣿⡇
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣷⡄⠀⠀⠁⠐⠶⠆⠐⠀⠀⠀⠒⣀⣠⣆⣀⠀⢤⣠⣾⡿⠉⠀⠀⣀⣠⡟
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣧⣧⠀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠊⠙⢿⣿⣿⡿⠿⡿⣯⣶⠆⢠⠌⠉⠁
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣕⠶⣪⣷⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡠⠖⠁
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣟⢪⣹⡟⣿⠓⠛⠒⠒⠖⠛⠛⠛⠛⠛⠛⠛⠛⠋⠁
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢉⢳⢣⠿⠁
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢈⡞⣾⠂
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠅⡟⡞
+          ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡿
+          """.strip("\n").splitlines()
 
           with TemporaryDirectory() as directory:
               script = Path(directory) / "generate_card.py"
               script.write_text(code, encoding="utf-8")
-              avatar_path = Path(directory) / "avatar"
-              avatar_path.write_bytes(avatar.content)
-              os.environ["AVATAR_PATH"] = str(avatar_path)
               generator = runpy.run_path(str(script))
-              main = generator["main"]
-              main.__globals__["PROFILE_FIELDS"] = [
+              render = generator["build_svg"]
+              render.__globals__.update(
+                  ART_COLS=max(map(len, art)),
+                  CELL_W=7.5,
+                  CELL_H=12.0,
+                  BG_COLOR="#090909",
+                  TITLEBAR_COLOR="#190d10",
+                  TITLE_TEXT_COLOR="#e7a5ad",
+                  HEADER_COLOR="#ff4059",
+                  ACCENT="#ff4059",
+                  LABEL_COLOR="#f5edf0",
+                  VALUE_COLOR="#ffadb8",
+                  PALETTE=["#090909", "#381018", "#781c2b", "#bb263c", "#ff4059", "#ffadb8"],
+                  PROMPT_COMMANDS=["whoami", "ls interests", "echo 'Cybersecurity'"],
+              )
+              stats = generator["fetch_github_stats"](login, os.environ["GITHUB_TOKEN"])
+              fields = [
                   ("Role", "Cybersecurity Enthusiast"),
                   ("Focus", "Linux, systems & networking"),
                   ("Scripting", "Python, Bash"),
                   ("Databases", "SQL"),
+                  ("GitHub.Repos", stats["repos"]),
+                  ("GitHub.Stars", stats["stars"]),
+                  ("GitHub.Followers", stats["followers"]),
+                  ("GitHub.Languages", stats["top_languages"]),
+                  ("GitHub.Contributions", stats["contributions"]),
               ]
-              main.__globals__["PROMPT_COMMANDS"] = ["whoami", "ls interests", "echo 'Cybersecurity'"]
-              fetch_stats = main.__globals__["fetch_github_stats"]
-              stats = fetch_stats(login, os.environ["GITHUB_TOKEN"])
-              main.__globals__["fetch_github_stats"] = lambda _login, _token: stats
-              main()
+              columns = max(map(len, art))
+              rows = [row.ljust(columns, "⠀") for row in art]
+              svg = render(rows, fields)
+
+          # Convert Braille glyphs to SVG paths so the art does not depend on a font.
+          import re
+
+          def render_dots(match):
+              x, baseline, delay, row = match.groups()
+              x, top = float(x), float(baseline) - 9.6
+              positions = ((0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (0, 3), (1, 3))
+              dots = []
+              for column, glyph in enumerate(row):
+                  mask = ord(glyph) - 0x2800
+                  for bit, (dx, dy) in enumerate(positions):
+                      if mask & (1 << bit):
+                          left = x + column * 7.5 + dx * 3.75 + 0.6
+                          y = top + dy * 3 + 0.35
+                          dots.append(f"M{left:.2f} {y:.2f}h2.55v2.25h-2.55z")
+              return f'<path class="fadein" style="{delay}" fill="#ff4059" d="{" ".join(dots)}"/>'
+
+          pattern = r'<text x="([^"]+)" y="([^"]+)" class="art fadein" style="([^"]+)" [^>]+>([⠀-⣿]+)</text>'
+          svg, rendered_rows = re.subn(pattern, render_dots, svg)
+          if rendered_rows != len(rows):
+              raise ValueError(f"Rendered {rendered_rows} of {len(rows)} artwork rows")
+          svg = svg.replace("#1f2740", "#47131d").replace("#2a3350", "#47131d")
+          svg = svg.replace("#febc2e", "#c42f44").replace("#28c840", "#781c2b")
+          Path("assets").mkdir(exist_ok=True)
+          Path("assets/profile.svg").write_text(svg, encoding="utf-8")
 
           panels = (
               ("github-stats.svg", "GitHub statistics", (
@@ -121,6 +201,6 @@ jobs:
           if git diff --cached --quiet; then
             exit 0
           fi
-          git commit -m "Refresh ASCII profile card"
+          git commit -m "Refresh profile artwork and statistics"
           git pull --rebase origin main
           git push origin HEAD:main
