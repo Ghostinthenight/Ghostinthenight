@@ -1,0 +1,91 @@
+name: Refresh ASCII profile card
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/generate-card.yml
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ascii-profile-card
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install generator dependencies
+        run: python -m pip install pillow numpy requests
+      - name: Generate the card from the current GitHub avatar
+        env:
+          GITHUB_LOGIN: Ghostinthenight
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          import runpy
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from xml.etree import ElementTree
+
+          import requests
+
+          source_url = "https://raw.githubusercontent.com/pangeran-droid/ascii-profile-card/main/scripts/generate_card.py"
+          source = requests.get(source_url, timeout=30)
+          source.raise_for_status()
+          code = source.content.decode("utf-8").replace("\r\n", "\n").strip()
+          expected = "1541d5bdacd32eae98f19402bccaf516fc33c0d26a47ca1a7e0987c9ff794669"
+          if hashlib.sha256(code.encode("utf-8")).hexdigest() != expected:
+              raise RuntimeError("The upstream generator changed. Review it before updating the checksum.")
+
+          login = os.environ["GITHUB_LOGIN"]
+          account = requests.get(f"https://api.github.com/users/{login}", timeout=30)
+          account.raise_for_status()
+          avatar = requests.get(account.json()["avatar_url"], timeout=30)
+          avatar.raise_for_status()
+
+          with TemporaryDirectory() as directory:
+              script = Path(directory) / "generate_card.py"
+              script.write_text(code, encoding="utf-8")
+              avatar_path = Path(directory) / "avatar"
+              avatar_path.write_bytes(avatar.content)
+              os.environ["AVATAR_PATH"] = str(avatar_path)
+              generator = runpy.run_path(str(script))
+              main = generator["main"]
+              main.__globals__["PROFILE_FIELDS"] = [
+                  ("Role", "Cybersecurity Enthusiast"),
+                  ("Focus", "Linux, systems & networking"),
+                  ("Scripting", "Python, Bash"),
+                  ("Databases", "SQL"),
+              ]
+              main.__globals__["PROMPT_COMMANDS"] = ["whoami", "ls interests", "echo 'Cybersecurity'"]
+              main()
+
+          card = Path("assets/profile.svg")
+          assert ElementTree.parse(card).getroot().tag == "{http://www.w3.org/2000/svg}svg"
+          assert "@keyframes" in card.read_text(encoding="utf-8")
+          PY
+      - name: Publish the SVG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/profile.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Refresh ASCII profile card"
+          git pull --rebase origin main
+          git push origin HEAD:main
