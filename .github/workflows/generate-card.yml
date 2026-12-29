@@ -26,12 +26,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install generator dependencies
-        run: python -m pip install pillow numpy requests
-      - name: Generate the terminal art and statistics
+      - name: Install generator dependency
+        run: python -m pip install requests
+      - name: Generate the terminal profile card
         env:
           GITHUB_LOGIN: Ghostinthenight
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
           import hashlib
@@ -40,7 +39,6 @@ jobs:
           from pathlib import Path
           from tempfile import TemporaryDirectory
           from xml.etree import ElementTree
-          from xml.sax.saxutils import escape
 
           import requests
 
@@ -107,26 +105,20 @@ jobs:
                   CELL_W=7.5,
                   CELL_H=12.0,
                   BG_COLOR="#090909",
-                  TITLEBAR_COLOR="#190d10",
-                  TITLE_TEXT_COLOR="#e7a5ad",
-                  HEADER_COLOR="#ff4059",
-                  ACCENT="#ff4059",
+                  TITLEBAR_COLOR="#101010",
+                  TITLE_TEXT_COLOR="#efefef",
+                  HEADER_COLOR="#f01824",
+                  ACCENT="#f01824",
                   LABEL_COLOR="#f5edf0",
-                  VALUE_COLOR="#ffadb8",
-                  PALETTE=["#090909", "#381018", "#781c2b", "#bb263c", "#ff4059", "#ffadb8"],
-                  PROMPT_COMMANDS=["whoami", "ls interests", "echo 'Cybersecurity'"],
+                  VALUE_COLOR="#d2d2d2",
+                  PALETTE=["#090909", "#901c1c", "#f01824", "#ffffff"],
+                  PROMPT_COMMANDS=["whoami", "cat interests.txt", "cat tools.txt"],
               )
-              stats = generator["fetch_github_stats"](login, os.environ["GITHUB_TOKEN"])
               fields = [
-                  ("Role", "Cybersecurity Enthusiast"),
-                  ("Focus", "Linux, systems & networking"),
-                  ("Scripting", "Python, Bash"),
-                  ("Databases", "SQL"),
-                  ("GitHub.Repos", stats["repos"]),
-                  ("GitHub.Stars", stats["stars"]),
-                  ("GitHub.Followers", stats["followers"]),
-                  ("GitHub.Languages", stats["top_languages"]),
-                  ("GitHub.Contributions", stats["contributions"]),
+                  ("Focus", "Cybersecurity"),
+                  ("Interests", "Linux, networking & systems"),
+                  ("Tools", "Python, Bash & SQL"),
+                  ("Learning", "Linux automation"),
               ]
               columns = max(map(len, art))
               rows = [row.ljust(columns, "⠀") for row in art]
@@ -147,47 +139,27 @@ jobs:
                           left = x + column * 7.5 + dx * 3.75 + 0.6
                           y = top + dy * 3 + 0.35
                           dots.append(f"M{left:.2f} {y:.2f}h2.55v2.25h-2.55z")
-              return f'<path class="fadein" style="{delay}" fill="#ff4059" d="{" ".join(dots)}"/>'
+              return f'<path class="fadein" style="{delay}" fill="#f01824" d="{" ".join(dots)}"/>'
 
           pattern = r'<text x="([^"]+)" y="([^"]+)" class="art fadein" style="([^"]+)" [^>]+>([⠀-⣿]+)</text>'
           svg, rendered_rows = re.subn(pattern, render_dots, svg)
           if rendered_rows != len(rows):
               raise ValueError(f"Rendered {rendered_rows} of {len(rows)} artwork rows")
-          svg = svg.replace("#1f2740", "#47131d").replace("#2a3350", "#47131d")
-          svg = svg.replace("#febc2e", "#c42f44").replace("#28c840", "#781c2b")
+          svg = svg.replace("#1f2740", "#901c1c").replace("#2a3350", "#901c1c")
+          for color in ("#ff5f57", "#febc2e", "#28c840"):
+              svg = svg.replace(color, "#ffffff")
+          controls = (
+              '<path d="M22 15l4 4m0-4l-4 4M43 17h8" stroke="#626262" '
+              'stroke-width="1.25" stroke-linecap="round" fill="none"/>'
+              '<path d="M67 14h4v4zM65 16v4h4z" fill="#626262"/>'
+          )
+          dot = '<circle cx="68" cy="17" r="6" fill="#ffffff" />'
+          if dot not in svg:
+              raise ValueError("Missing terminal window controls")
+          svg = svg.replace(dot, dot + controls, 1)
+          svg = svg.replace(".fieldline { font-family: 'Courier New', monospace; font-size: 13px;", ".fieldline { font-family: 'Courier New', monospace; font-size: 15px;")
           Path("assets").mkdir(exist_ok=True)
           Path("assets/profile.svg").write_text(svg, encoding="utf-8")
-
-          panels = (
-              ("github-stats.svg", "GitHub statistics", (
-                  ("Public repositories", stats["repos"]),
-                  ("Stars on public repositories", stats["stars"]),
-                  ("Followers", stats["followers"]),
-              )),
-              ("github-activity.svg", "GitHub activity", (
-                  ("Contributions this year", stats["contributions"]),
-                  ("Top public languages", stats["top_languages"]),
-              )),
-          )
-          for filename, title, rows in panels:
-              labels = []
-              for index, (label, value) in enumerate(rows):
-                  y = 73 + index * 28
-                  labels.append(
-                      f'<text x="20" y="{y}" fill="#f5edf0">{escape(label)}</text>'
-                      f'<text x="400" y="{y}" text-anchor="end" fill="#ffadb8">{escape(value)}</text>'
-                  )
-              svg = (
-                  '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="155" '
-                  f'viewBox="0 0 420 155" role="img" aria-label="{title}">'
-                  '<rect width="420" height="155" rx="10" fill="#090909"/>'
-                  '<g font-family="system-ui, sans-serif" font-size="14">'
-                  f'<text x="20" y="34" fill="#ff4059" font-size="19" font-weight="700">{title}</text>'
-                  '<path d="M20 47H400" stroke="#47131d"/>'
-                  + "".join(labels) + "</g></svg>"
-              )
-              ElementTree.fromstring(svg)
-              Path("assets", filename).write_text(svg, encoding="utf-8")
 
           card = Path("assets/profile.svg")
           assert ElementTree.parse(card).getroot().tag == "{http://www.w3.org/2000/svg}svg"
@@ -197,10 +169,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/profile.svg assets/github-stats.svg assets/github-activity.svg
+          git add assets/profile.svg
           if git diff --cached --quiet; then
             exit 0
           fi
-          git commit -m "Refresh profile artwork and statistics"
+          git commit -m "Refresh terminal profile card"
           git pull --rebase origin main
           git push origin HEAD:main
