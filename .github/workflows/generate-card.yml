@@ -174,16 +174,16 @@ jobs:
               for index, (label, value) in enumerate(rows):
                   y = 73 + index * 28
                   labels.append(
-                      f'<text x="20" y="{y}" fill="#a9b1d6">{escape(label)}</text>'
-                      f'<text x="400" y="{y}" text-anchor="end" fill="#9ece6a">{escape(value)}</text>'
+                      f'<text x="20" y="{y}" fill="#f5edf0">{escape(label)}</text>'
+                      f'<text x="400" y="{y}" text-anchor="end" fill="#ffadb8">{escape(value)}</text>'
                   )
               svg = (
                   '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="155" '
                   f'viewBox="0 0 420 155" role="img" aria-label="{title}">'
-                  '<rect width="420" height="155" rx="10" fill="#1a1b26"/>'
+                  '<rect width="420" height="155" rx="10" fill="#090909"/>'
                   '<g font-family="system-ui, sans-serif" font-size="14">'
-                  f'<text x="20" y="34" fill="#7aa2f7" font-size="19" font-weight="700">{title}</text>'
-                  '<path d="M20 47H400" stroke="#414868"/>'
+                  f'<text x="20" y="34" fill="#ff4059" font-size="19" font-weight="700">{title}</text>'
+                  '<path d="M20 47H400" stroke="#47131d"/>'
                   + "".join(labels) + "</g></svg>"
               )
               ElementTree.fromstring(svg)
