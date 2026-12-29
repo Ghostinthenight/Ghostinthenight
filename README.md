@@ -14,16 +14,16 @@
 
 ## Tech stack
 
-![Linux](https://img.shields.io/badge/Linux-1a1b26?style=for-the-badge&logo=linux&logoColor=FCC624)
-![Python](https://img.shields.io/badge/Python-1a1b26?style=for-the-badge&logo=python&logoColor=7AA2F7)
-![Bash](https://img.shields.io/badge/Bash-1a1b26?style=for-the-badge&logo=gnubash&logoColor=9ECE6A)
-![SQL](https://img.shields.io/badge/SQL-1a1b26?style=for-the-badge&logoColor=BB9AF7)
+![Linux](https://img.shields.io/badge/Linux-190d10?style=for-the-badge&logo=linux&logoColor=FF4059)
+![Python](https://img.shields.io/badge/Python-190d10?style=for-the-badge&logo=python&logoColor=FF4059)
+![Bash](https://img.shields.io/badge/Bash-190d10?style=for-the-badge&logo=gnubash&logoColor=FF4059)
+![SQL](https://img.shields.io/badge/Data-SQL-92263a?style=for-the-badge&labelColor=190d10)
 
 ## GitHub statistics
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-stats.svg" alt="Public repositories, stars, and followers" width="48%">
-  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-activity.svg" alt="Contributions this year and top public languages" width="48%">
+  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-stats.svg?theme=black-red" alt="Public repositories, stars, and followers" width="48%">
+  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-activity.svg?theme=black-red" alt="Contributions this year and top public languages" width="48%">
 </p>
 
 <sub>Terminal card powered by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a>. Tech stack badges use the <a href="https://gprm.itsvg.in/">GPRM</a> format. GitHub Actions refreshes the public statistics daily.</sub>
