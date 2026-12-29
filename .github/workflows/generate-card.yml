@@ -115,10 +115,20 @@ jobs:
                   PROMPT_COMMANDS=["whoami", "cat interests.txt", "cat tools.txt"],
               )
               fields = [
+                  ("OS", "Linux"),
+                  ("Shell", "Bash"),
+                  ("Terminal", "Ghostinthenight"),
+                  ("Theme", "Black / Crimson"),
+                  ("Palette", "Black, Dark Red, Red, White"),
                   ("Focus", "Cybersecurity"),
-                  ("Interests", "Linux, networking & systems"),
-                  ("Tools", "Python, Bash & SQL"),
+                  ("Areas", "Networking, Systems"),
+                  ("Stack", "Python, Bash, SQL"),
                   ("Learning", "Linux automation"),
+              ]
+              label_width = max(len(label) for label, _ in fields)
+              fields = [
+                  (label, "\u00a0" * (label_width - len(label)) + value)
+                  for label, value in fields
               ]
               columns = max(map(len, art))
               rows = [row.ljust(columns, "⠀") for row in art]
