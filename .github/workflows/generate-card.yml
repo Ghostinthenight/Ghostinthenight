@@ -1,4 +1,4 @@
-name: Refresh ASCII profile card
+name: Refresh profile cards
 
 on:
   push:
@@ -40,6 +40,7 @@ jobs:
           from pathlib import Path
           from tempfile import TemporaryDirectory
           from xml.etree import ElementTree
+          from xml.sax.saxutils import escape
 
           import requests
 
@@ -72,17 +73,51 @@ jobs:
                   ("Databases", "SQL"),
               ]
               main.__globals__["PROMPT_COMMANDS"] = ["whoami", "ls interests", "echo 'Cybersecurity'"]
+              fetch_stats = main.__globals__["fetch_github_stats"]
+              stats = fetch_stats(login, os.environ["GITHUB_TOKEN"])
+              main.__globals__["fetch_github_stats"] = lambda _login, _token: stats
               main()
+
+          panels = (
+              ("github-stats.svg", "GitHub statistics", (
+                  ("Public repositories", stats["repos"]),
+                  ("Stars on public repositories", stats["stars"]),
+                  ("Followers", stats["followers"]),
+              )),
+              ("github-activity.svg", "GitHub activity", (
+                  ("Contributions this year", stats["contributions"]),
+                  ("Top public languages", stats["top_languages"]),
+              )),
+          )
+          for filename, title, rows in panels:
+              labels = []
+              for index, (label, value) in enumerate(rows):
+                  y = 73 + index * 28
+                  labels.append(
+                      f'<text x="20" y="{y}" fill="#a9b1d6">{escape(label)}</text>'
+                      f'<text x="400" y="{y}" text-anchor="end" fill="#9ece6a">{escape(value)}</text>'
+                  )
+              svg = (
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="155" '
+                  f'viewBox="0 0 420 155" role="img" aria-label="{title}">'
+                  '<rect width="420" height="155" rx="10" fill="#1a1b26"/>'
+                  '<g font-family="system-ui, sans-serif" font-size="14">'
+                  f'<text x="20" y="34" fill="#7aa2f7" font-size="19" font-weight="700">{title}</text>'
+                  '<path d="M20 47H400" stroke="#414868"/>'
+                  + "".join(labels) + "</g></svg>"
+              )
+              ElementTree.fromstring(svg)
+              Path("assets", filename).write_text(svg, encoding="utf-8")
 
           card = Path("assets/profile.svg")
           assert ElementTree.parse(card).getroot().tag == "{http://www.w3.org/2000/svg}svg"
           assert "@keyframes" in card.read_text(encoding="utf-8")
           PY
-      - name: Publish the SVG
+      - name: Publish profile SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/profile.svg
+          git add assets/profile.svg assets/github-stats.svg assets/github-activity.svg
           if git diff --cached --quiet; then
             exit 0
           fi
