@@ -3,7 +3,7 @@
 **Cybersecurity enthusiast** interested in Linux, systems, and networking.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/profile.svg?design=white-controls-31b0b09" alt="Animated black-and-red terminal card with custom Braille art" width="100%">
+  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/profile.svg?design=neofetch-6" alt="Animated black-and-red terminal card with custom Braille art" width="100%">
 </p>
 
 ## Interests
