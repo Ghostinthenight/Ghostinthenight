@@ -3,7 +3,7 @@
 **Cybersecurity enthusiast** interested in Linux, systems, and networking.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/profile.svg" alt="Animated terminal profile card with the Ghostinthenight avatar in ASCII" width="100%">
+  <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/profile.svg?theme=black-red" alt="Animated black-and-red terminal card with custom Braille art" width="100%">
 </p>
 
 ## Interests
@@ -26,4 +26,4 @@
   <img src="https://raw.githubusercontent.com/Ghostinthenight/Ghostinthenight/main/assets/github-activity.svg" alt="Contributions this year and top public languages" width="48%">
 </p>
 
-<sub>Terminal card powered by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a>. Tech stack badges use the <a href="https://gprm.itsvg.in/">GPRM</a> format. GitHub Actions refreshes the avatar and public statistics daily.</sub>
+<sub>Terminal card powered by <a href="https://github.com/pangeran-droid/ascii-profile-card">ASCII Profile Card</a>. Tech stack badges use the <a href="https://gprm.itsvg.in/">GPRM</a> format. GitHub Actions refreshes the public statistics daily.</sub>
